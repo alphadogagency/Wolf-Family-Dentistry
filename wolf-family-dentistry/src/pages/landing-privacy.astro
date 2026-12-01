@@ -13,6 +13,7 @@ import LandingLayout from '../layouts/LandingLayout.astro';
     <h2>Your choices and questions</h2><p>You can control or block cookies in your browser settings. You can also call the office directly without using the landing page’s phone buttons. For questions about privacy, contact Wolf Family Dentistry, P.C., at (219) 362-3730 or 3550 W Johnson Rd, La Porte, IN 46350.</p>
     <a href="/dentist-la-porte/" id="privacy-return">Return to the appointment page</a>
   </main>
+  <footer class="landing-footer shell"><small>Dental Marketing by <a href="https://alphadogdentalmarketing.com" style="font: inherit; text-decoration: underline;">Alpha Dog Dental</a></small></footer>
   <script>
     const back = document.querySelector<HTMLAnchorElement>('#privacy-return');
     if (back) { const url = new URL(back.href); for (const [key, value] of new URLSearchParams(location.search)) { if (/^utm_(source|medium|campaign|term|content|id)$/.test(key) || ['gclid', 'gbraid', 'wbraid', 'kw'].includes(key)) url.searchParams.set(key, value); } back.href = url.href; }
