@@ -24,10 +24,9 @@ const schema = {
   address: { '@type': 'PostalAddress', streetAddress: '3550 W Johnson Rd', addressLocality: 'La Porte', addressRegion: 'IN', postalCode: '46350', addressCountry: 'US' },
   geo: { '@type': 'GeoCoordinates', latitude: 41.6417991, longitude: -86.768307 },
   openingHoursSpecification: [
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday'], opens: '09:00', closes: '16:00' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Wednesday', opens: '09:00', closes: '17:00' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Thursday', opens: '09:00', closes: '13:00' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Thursday', opens: '14:00', closes: '16:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '09:00', closes: '13:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Thursday'], opens: '14:00', closes: '16:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Wednesday', opens: '14:00', closes: '17:00' },
   ],
 };
 ---
@@ -92,7 +91,7 @@ const schema = {
       <div class="section-call"><CallButton placement="reviews" label="Find your dental home" /></div>
     </div></section>
     <section class="section shell location-section">
-      <div class="location-copy"><p class="eyebrow">Close to home. Here for you.</p><h2>Your dental home<br /><em>in La Porte.</em></h2><p>Proudly serving La Porte, IN and nearby communities. You’ll find us on West Johnson Road.</p><address><Icon name="pin" /><span><strong>Wolf Family Dentistry, P.C.</strong><br />3550 W Johnson Rd<br />La Porte, IN 46350</span></address><div class="hours-heading"><h3>Office hours</h3><span>Central Time</span></div><dl class="office-hours">{hours.map(([day, time]) => <div><dt>{day}</dt><dd>{time}</dd></div>)}</dl><p class="hours-note">Thursday lunch: 1–2 PM</p><CallButton placement="location" label="Let's plan your visit" /><p class="hours-note" data-office-status>Call during office hours to plan your visit</p></div>
+      <div class="location-copy"><p class="eyebrow">Close to home. Here for you.</p><h2>Your dental home<br /><em>in La Porte.</em></h2><p>Proudly serving La Porte, IN and nearby communities. You’ll find us on West Johnson Road.</p><address><Icon name="pin" /><span><strong>Wolf Family Dentistry, P.C.</strong><br />3550 W Johnson Rd<br />La Porte, IN 46350</span></address><div class="hours-heading"><h3>Office hours</h3><span>Central Time</span></div><dl class="office-hours">{hours.map(([day, time]) => <div><dt>{day}</dt><dd>{time}</dd></div>)}</dl><p class="hours-note">Closed for lunch from 1–2 PM Monday through Thursday.</p><CallButton placement="location" label="Let's plan your visit" /><p class="hours-note" data-office-status>Call during office hours to plan your visit</p></div>
       <div class="location-media"><img src="/images/landing/practice-exterior-1200.webp" srcset="/images/landing/practice-exterior-640.webp 640w, /images/landing/practice-exterior-1200.webp 1200w" sizes="(min-width: 900px) 50vw, 100vw" width="1200" height="675" alt="The entrance to Wolf Family Dentistry at 3550 W Johnson Road" loading="lazy" /><iframe src={source.home.embeds[1].src} title="Map showing Wolf Family Dentistry at 3550 W Johnson Rd, La Porte, IN" width="600" height="280" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
     </section>
     <section class="final-cta"><div class="shell"><p class="eyebrow">A friendly conversation is all it takes</p><h2>Ready for a healthier,<br /><em>more confident smile?</em></h2><p>Let’s make your next dentist appointment feel easy.</p><CallButton placement="final" label="Call Wolf Family Dentistry" light /><p class="hours-note" data-office-status>New patients welcome · Call during office hours</p></div></section>

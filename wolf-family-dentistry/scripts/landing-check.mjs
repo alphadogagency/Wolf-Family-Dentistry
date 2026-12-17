@@ -8,7 +8,10 @@ await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext();
 // Avoid real measurement and isolate layout checks from the third-party map.
-await context.route(/https:\/\/(www\.google\.com|www\.googletagmanager\.com|.*google-analytics\.com)\//, route => route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html><body style="background:#edf1e8;color:#536058;font:15px Arial;padding:25px">Google Maps embed · isolated during automated verification</body></html>'}));
+await context.route(/https:\/\/(www\.google\.com|www\.googletagmanager\.com|.*google-analytics\.com)\//, route => {
+ if (route.request().resourceType() === 'script') return route.fulfill({contentType:'application/javascript',body:''});
+ return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html><body style="background:#edf1e8;color:#536058;font:15px Arial;padding:25px">Google Maps embed · isolated during automated verification</body></html>'});
+});
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -50,17 +53,39 @@ try {
  }
  const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
  assert.equal(schema['@type'],'Dentist');assert.equal(schema.geo.latitude,41.6417991);
+ assert.equal(await page.locator('.office-hours + .hours-note').innerText(), 'Closed for lunch from 1–2 PM Monday through Thursday.');
+ for (const day of ['Monday', 'Tuesday', 'Wednesday', 'Thursday']) {
+  const intervals = schema.openingHoursSpecification
+   .filter(rule => [rule.dayOfWeek].flat().includes(day))
+   .map(rule => [rule.opens, rule.closes]);
+  assert.deepEqual(intervals, [['09:00', '13:00'], ['14:00', day === 'Wednesday' ? '17:00' : '16:00']], day);
+ }
  assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex, follow');
  await page.locator('video').evaluate(video=>video.play());
  await page.waitForFunction(()=>document.querySelector('video').currentTime>0);
  await page.locator('video').evaluate(video=>{ if(video instanceof HTMLVideoElement) video.pause(); });
- // Verify office hours at boundaries, weekend, winter, and across visitor timezones.
- for(const [date,open] of [['2026-09-29T13:59:00Z',false],['2026-09-29T14:00:00Z',true],['2026-09-29T21:00:00Z',false],['2026-09-30T21:30:00Z',true],['2026-10-01T13:59:00Z',false],['2026-10-01T14:00:00Z',true],['2026-10-01T14:30:00Z',true],['2026-10-01T20:59:00Z',true],['2026-10-01T21:00:00Z',false],['2026-10-01T15:00:00Z',true],['2026-10-01T17:59:00Z',true],['2026-10-01T18:00:00Z',false],['2026-10-01T18:59:00Z',false],['2026-10-01T19:00:00Z',true],['2026-09-29T18:30:00Z',true],['2026-10-02T16:00:00Z',false],['2026-01-05T15:00:00Z',true]]){
-  await page.clock.install({time:new Date(date)});
+ // Check both lunch boundaries each day in Central daylight time and again in winter.
+ const lunchCases = [
+  ['2026-09-28', '-05:00'], ['2026-09-29', '-05:00'], ['2026-09-30', '-05:00'], ['2026-10-01', '-05:00'],
+  ['2026-01-05', '-06:00'],
+ ].flatMap(([day, offset]) => {
+  return [['12:59', true], ['13:00', false], ['13:59', false], ['14:00', true]]
+   .map(([time, open]) => [`${day}T${time}:00${offset}`, open]);
+ });
+ for(const [date,open] of [
+  ...lunchCases,
+  ['2026-09-29T13:59:00Z',false], ['2026-09-29T14:00:00Z',true], ['2026-09-29T18:30:00Z',false],
+  ['2026-09-29T21:00:00Z',false], ['2026-09-30T21:30:00Z',true], ['2026-10-01T13:59:00Z',false],
+  ['2026-10-01T14:00:00Z',true], ['2026-10-01T14:30:00Z',true], ['2026-10-01T20:59:00Z',true],
+  ['2026-10-01T21:00:00Z',false], ['2026-10-01T15:00:00Z',true], ['2026-10-02T16:00:00Z',false],
+  ['2026-01-05T15:00:00Z',true],
+ ]){
+  await page.clock.setFixedTime(new Date(date));
   await page.goto(`${base}/dentist-la-porte/`);
-  await page.waitForFunction(()=>Array.isArray(window.dataLayer));
-  const status=await page.locator('[data-office-status]').first().textContent();
-  assert.equal(status.startsWith('Within'),open,date);
+  await page.waitForFunction(()=>/^(Within|Outside) office hours/.test(document.querySelector('[data-office-status]')?.textContent));
+  const statuses=await page.locator('[data-office-status]').allTextContents();
+  assert.ok(statuses.length > 0, 'Missing office status');
+  for(const status of statuses) assert.ok(status.startsWith(open ? 'Within' : 'Outside'),date);
  }
  const noJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});
  const fallback=await noJs.newPage();await fallback.goto(`${base}/dentist-la-porte/`);
