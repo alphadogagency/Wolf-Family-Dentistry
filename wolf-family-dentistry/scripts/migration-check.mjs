@@ -74,7 +74,7 @@ try {
         const expected = originals[slug];
         assert.equal(await page.title(), expected.title);
         assert.equal(await page.locator('meta[name="description"]').getAttribute('content'), expected.description);
-        assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://wolffamilydentistryin.com' + routeFor(slug));
+        assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://www.wolffamilydentistryin.com' + routeFor(slug));
         const actual = await page.locator('[data-source]').evaluateAll((els, fn) => els.map(el => (0, eval)(`(${fn})`)(el)), textOf.toString());
         for (const block of expected.blocks) assert(actual.includes(block), `${slug}: missing/changed source block: ${block.slice(0, 120)}`);
         if (slug === 'sitemap') assert.equal(await page.locator('[data-source-sitemap]').evaluate(textOf), expected.sitemap);
@@ -139,7 +139,7 @@ try {
   assert((await pdf.body()).subarray(0, 5).toString() === '%PDF-');
   const sitemap = await context.request.get(base + '/page-sitemap.xml');
   const xml = await sitemap.text();
-  for (const slug of slugs) assert(xml.includes(`https://wolffamilydentistryin.com${routeFor(slug)}</loc>`));
+  for (const slug of slugs) assert(xml.includes(`https://www.wolffamilydentistryin.com${routeFor(slug)}</loc>`));
   const noJs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 375, height: 900 } });
   await noJs.goto(base + '/about-us/');
   assert(await noJs.getByRole('navigation', { name: 'Mobile navigation' }).isVisible());

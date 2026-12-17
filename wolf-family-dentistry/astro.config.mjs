@@ -6,7 +6,7 @@ import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://wolffamilydentistryin.com',
+  site: 'https://www.wolffamilydentistryin.com',
   trailingSlash: 'always',
   output: 'static',
   devToolbar: { enabled: false },

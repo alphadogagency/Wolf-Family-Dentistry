@@ -39,7 +39,7 @@ try {
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.locator('main section').count(), 6);
     assert.equal(await page.locator('vite-error-overlay').count(), 0);
-    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://wolffamilydentistryin.com/');
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://www.wolffamilydentistryin.com/');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     assert.equal(overflow, false, `${label}: horizontal overflow`);
     const brokenAnchors = await page.locator('a[href^="#"]').evaluateAll((links) => links.filter((link) => !document.getElementById(link.hash.slice(1))).map((link) => link.hash));
